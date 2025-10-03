@@ -1,0 +1,16 @@
+card_id,card_name,category,annual_fee,min_income,cashback_rate,primary_benefit,signup_bonus,target_segment,best_for
+1,Freedom Cashback Card,Cashback,0,25000,1.5,Unlimited 1.5% cashback on all purchases,₹2000 cashback,Conservative,Daily spending
+2,Premium Travel Rewards,Travel,2500,75000,2.0,5X points on travel and dining,50000 bonus points,Premium,Frequent travelers
+3,Basic Starter Card,Basic,500,20000,0.5,Build credit history,₹500 cashback,Conservative,First-time users
+4,Luxury Elite Card,Premium,12000,150000,3.0,Airport lounge access + concierge,100000 bonus points,Luxury,High spenders
+5,Shopping Spree Card,Shopping,1000,40000,2.5,5% cashback on online shopping,₹3000 cashback,Moderate,Online shoppers
+6,Dine & Wine Card,Dining,1500,50000,3.0,10% cashback on dining,₹2500 cashback,Moderate,Food lovers
+7,Fuel Saver Card,Fuel,800,35000,4.0,6% cashback on fuel purchases,₹1500 cashback,Moderate,Daily commuters
+8,Business Pro Card,Business,3000,100000,2.0,Business expense management,₹5000 cashback,Premium,Business owners
+9,Student Smart Card,Basic,0,15000,1.0,No annual fee for students,₹1000 cashback,Conservative,Students
+10,Platinum Prestige,Premium,5000,120000,2.5,Comprehensive insurance coverage,75000 bonus points,Luxury,Insurance seekers
+11,Cashback Champion,Cashback,0,30000,2.0,2% cashback on all purchases,₹3000 cashback,Moderate,Cashback lovers
+12,Miles Collector,Travel,3500,80000,1.8,Airline miles conversion,60000 bonus miles,Premium,Airline travelers
+13,Rewards Master,Cashback,1200,45000,1.8,Flexible reward redemption,₹2200 cashback,Moderate,Reward optimizers
+14,Gold Standard,Premium,4000,90000,2.2,Gold benefits package,₹6000 cashback,Premium,Status seekers
+15,Simple & Easy,Basic,300,18000,0.8,Easy approval process,₹800 cashback,Conservative,Simple users

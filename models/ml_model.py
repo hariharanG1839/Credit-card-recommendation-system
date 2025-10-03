@@ -76,10 +76,22 @@ class CreditCardMLModel:
             else:
                 raise ValueError("Target column 'preferred_card_type' not found in training data")
             
-            # Split data for validation
-            X_train, X_test, y_train, y_test = train_test_split(
-                X, y, test_size=0.2, random_state=42, stratify=y
-            )
+            # Split data for validation (use smaller test size for limited data)
+            # Adjust test_size based on dataset size to ensure enough samples per class
+            n_samples = len(X)
+            n_classes = len(np.unique(y))
+            test_size = max(0.1, min(0.3, (n_classes * 2) / n_samples))
+            
+            # Only stratify if we have enough samples
+            if n_samples >= n_classes * 2:
+                X_train, X_test, y_train, y_test = train_test_split(
+                    X, y, test_size=test_size, random_state=42, stratify=y
+                )
+            else:
+                # Don't stratify if too few samples
+                X_train, X_test, y_train, y_test = train_test_split(
+                    X, y, test_size=test_size, random_state=42
+                )
             
             # Train the model
             self.model.fit(X_train, y_train)

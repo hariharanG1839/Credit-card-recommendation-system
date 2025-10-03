@@ -4,6 +4,7 @@ import numpy as np
 from models.ml_model import CreditCardMLModel
 from utils.data_processor import DataProcessor
 from utils.recommendation_engine import RecommendationEngine
+from utils.database import DatabaseHandler
 import os
 
 # Page configuration
@@ -22,11 +23,16 @@ if 'data_processor' not in st.session_state:
     st.session_state.data_processor = None
 if 'recommendation_engine' not in st.session_state:
     st.session_state.recommendation_engine = None
+if 'db_handler' not in st.session_state:
+    st.session_state.db_handler = None
 
 def initialize_system():
     """Initialize the ML model and data processing components"""
     try:
         with st.spinner("Initializing CredPilot system..."):
+            # Initialize database handler
+            st.session_state.db_handler = DatabaseHandler()
+            
             # Initialize data processor
             st.session_state.data_processor = DataProcessor()
             
@@ -140,6 +146,15 @@ def main():
                     recommendations = st.session_state.recommendation_engine.get_recommendations(
                         user_data, predictions, top_n=3
                     )
+                    
+                    # Save query and recommendations to database
+                    if st.session_state.db_handler:
+                        try:
+                            query_id = st.session_state.db_handler.save_query(user_data)
+                            if recommendations:
+                                st.session_state.db_handler.save_recommendations(query_id, recommendations)
+                        except Exception as db_error:
+                            st.warning(f"⚠️ Could not save to history: {str(db_error)}")
                 
                 if recommendations:
                     st.success(f"🎉 Found {len(recommendations)} perfect matches for your profile!")
@@ -257,6 +272,61 @@ def main():
             
             **Review All Options**: Each recommendation comes with detailed benefits - review them carefully!
             """)
+    
+    # History Section
+    st.markdown("---")
+    st.header("📜 Query History")
+    
+    if st.session_state.db_handler:
+        try:
+            # Get statistics
+            stats = st.session_state.db_handler.get_statistics()
+            
+            # Display statistics
+            col_stat1, col_stat2, col_stat3, col_stat4 = st.columns(4)
+            with col_stat1:
+                st.metric("Total Queries", stats.get('total_queries', 0))
+            with col_stat2:
+                st.metric("Total Recommendations", stats.get('total_recommendations', 0))
+            with col_stat3:
+                st.metric("Avg Age", f"{stats.get('avg_age', 0):.0f}")
+            with col_stat4:
+                st.metric("Avg Salary", f"₹{stats.get('avg_salary', 0):,.0f}")
+            
+            # Show recent queries
+            st.markdown("### Recent Queries")
+            history = st.session_state.db_handler.get_query_history(limit=5)
+            
+            if history:
+                for query in history:
+                    with st.expander(f"Query #{query['id']} - {query['created_at'].strftime('%Y-%m-%d %H:%M')}"):
+                        col_h1, col_h2 = st.columns(2)
+                        
+                        with col_h1:
+                            st.write(f"**Age:** {query['age']}")
+                            st.write(f"**Salary:** ₹{query['monthly_salary']:,}")
+                            st.write(f"**Lifestyle:** {query['lifestyle']}")
+                            st.write(f"**Card Usage:** {query['card_usage']}")
+                        
+                        with col_h2:
+                            st.write(f"**Shopping:** {query['shopping_spend']}/5")
+                            st.write(f"**Dining:** {query['dining_spend']}/5")
+                            st.write(f"**Travel:** {query['travel_spend']}/5")
+                            st.write(f"**Fuel:** {query['fuel_spend']}/5")
+                        
+                        # Show recommendations for this query
+                        recs = st.session_state.db_handler.get_recommendations_for_query(query['id'])
+                        if recs:
+                            st.markdown("**Recommendations:**")
+                            for i, rec in enumerate(recs, 1):
+                                st.write(f"{i}. {rec['card_name']} ({rec['recommendation_category']}) - Score: {rec['match_score']:.1%}")
+            else:
+                st.info("No query history yet. Make your first recommendation above!")
+        
+        except Exception as e:
+            st.warning(f"Could not load history: {str(e)}")
+    else:
+        st.info("Database not initialized. History feature unavailable.")
 
 if __name__ == "__main__":
     main()
